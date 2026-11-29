@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Control de Inventario de Equipos</title>
+  <style>
+    /* ===================================================================== */
+    /* INTERFAZ CLÁSICA DE ESCRITORIO EMPRESARIAL                            */
+    /* ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: Tahoma, 'MS Sans Serif', Geneva, Arial, sans-serif;
+      font-size: 11px;
+      background-color: #D4D0C8;
+      color: #000000;
+      overflow: hidden;
+    }
+
+    .mono {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11.5px;
+    }
+
+    /* Bordes biselados 3D clásicos de escritorio */
+    .bevel-out {
+      background-color: #D4D0C8;
+      border-top: 1px solid #FFFFFF;
+      border-left: 1px solid #FFFFFF;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      box-shadow: inset -1px -1px 0 #808080;
+    }
+
+    .sap-groupbox {
+      border: 1px solid #808080;
+      box-shadow: inset 1px 1px 0 #FFFFFF, 1px 1px 0 #FFFFFF;
+      background-color: #E4E8EC;
+      padding: 10px 8px 8px 8px;
+      position: relative;
+      margin-top: 6px;
+    }
+
+    .sap-groupbox-title {
+      position: absolute;
+      top: -7px;
+      left: 8px;
+      background-color: #E4E8EC;
+      padding: 0 4px;
+      font-weight: bold;
+      color: #0A246A;
+      font-size: 11px;
+    }
+
+    /* Controles de entrada */
+    .sap-field, .sap-select, .sap-textarea {
+      font-family: Tahoma, 'MS Sans Serif', Arial, sans-serif;
+      font-size: 11px;
+      background-color: #FFFFFF;
+      color: #000000;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #FFFFFF;
+      border-bottom: 1px solid #FFFFFF;
+      box-shadow: inset 1px 1px 0 #404040;
+      padding: 2px 4px;
+      height: 20px;
+      outline: none;
+    }
+
+    .sap-field:focus, .sap-select:focus {
+      background-color: #FFFDE0;
+    }
+
+    /* Botones clásicos */
+    .sap-btn {
+      font-family: Tahoma, 'MS Sans Serif', Arial, sans-serif;
+      font-size: 11px;
+      color: #000000;
+      background-color: #D4D0C8;
+      border-top: 1px solid #FFFFFF;
+      border-left: 1px solid #FFFFFF;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      box-shadow: inset -1px -1px 0 #808080;
+      padding: 2px 8px;
+      height: 21px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .sap-btn:active {
+      border-top: 1px solid #404040;
+      border-left: 1px solid #404040;
+      border-right: 1px solid #FFFFFF;
+      border-bottom: 1px solid #FFFFFF;
+      box-shadow: inset 1px 1px 0 #808080;
+      padding: 3px 7px 1px 9px;
+    }
+
+    .sap-btn:disabled {
+      color: #808080;
+      cursor: not-allowed;
+    }
+
+    .sap-btn-exec {
+      font-weight: bold;
+      color: #004D00;
+    }
+
+    /* Barra de título principal */
+    .sap-titlebar {
+      background: linear-gradient(90deg, #0A246A 0%, #3A6EA5 60%, #A6CAF0 100%);
+      color: #FFFFFF;
+      font-weight: bold;
+      font-size: 11.5px;
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.2px;
+    }
+
+    /* Barra de herramientas */
+    .sap-toolbar {
+      background-color: #D4D0C8;
+      border-top: 1px solid #FFFFFF;
+      border-bottom: 1px solid #808080;
+      padding: 3px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sap-nav-btn-active {
+      background-color: #0A246A !important;
+      color: #FFFFFF !important;
+      font-weight: bold;
+    }
+
+    .sap-sep {
+      width: 2px;
+      height: 18px;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #FFFFFF;
+      margin: 0 2px;
+    }
+
+    /* Sub-barra de módulo activo */
+    .sap-prog-header {
+      background-color: #B9C9DC;
+      border-bottom: 1px solid #7A96B8;
+      padding: 4px 8px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #000000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tabla densa */
+    .alv-container {
+      background-color: #FFFFFF;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #FFFFFF;
+      border-bottom: 1px solid #FFFFFF;
+      overflow: auto;
+    }
+
+    .alv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .alv-table th {
+      background-color: #D4D0C8;
+      color: #000000;
+      font-weight: bold;
+      text-align: left;
+      padding: 3px 6px;
+      border-top: 1px solid #FFFFFF;
+      border-left: 1px solid #FFFFFF;
+      border-right: 1px solid #808080;
+      border-bottom: 1px solid #808080;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .alv-table td {
+      padding: 3px 6px;
+      border-right: 1px solid #D0D7DE;
+      border-bottom: 1px solid #D0D7DE;
+      white-space: nowrap;
+    }
+
+    .alv-table tbody tr:nth-child(odd) {
+      background-color: #FFFFFF;
+    }
+
+    .alv-table tbody tr:nth-child(even) {
+      background-color: #F0F4F8;
+    }
+
+    .alv-table tbody tr:hover {
+      background-color: #DCE8F7;
+    }
+
+    .alv-table tbody tr.selected-row {
+      background-color: #FFF4B8 !important;
+      font-weight: bold;
+    }
+
+    /* Pestañas */
+    .sap-tabs {
+      display: flex;
+      border-bottom: 1px solid #808080;
+      background-color: #D4D0C8;
+      padding-left: 4px;
+      padding-top: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .sap-tab {
+      padding: 3px 10px;
+      background-color: #C8C4BC;
+      border-top: 1px solid #FFFFFF;
+      border-left: 1px solid #FFFFFF;
+      border-right: 1px solid #404040;
+      cursor: pointer;
+      font-size: 11px;
+      color: #222222;
+    }
+
+    .sap-tab.active {
+      background-color: #E4E8EC;
+      font-weight: bold;
+      color: #0A246A;
+      border-bottom: 1px solid #E4E8EC;
+      margin-bottom: -1px;
+    }
+
+    .sap-tab-content {
+      background-color: #E4E8EC;
+      border-left: 1px solid #FFFFFF;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+      padding: 8px;
+    }
+
+    /* Estados en texto */
+    .st-ok { color: #005A00; font-weight: bold; }
+    .st-warn { color: #8A4B00; font-weight: bold; }
+    .st-err { color: #990000; font-weight: bold; }
+
+    /* Barra de estado inferior */
+    .sap-statusbar {
+      background-color: #D4D0C8;
+      border-top: 1px solid #808080;
+      padding: 2px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      height: 22px;
+    }
+
+    .sap-status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sap-status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+    }
+
+    .sap-status-cell {
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #FFFFFF;
+      border-bottom: 1px solid #FFFFFF;
+      padding: 0 6px;
+      background-color: #DCD8D0;
+    }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      .no-print { display: none !important; }
+      html, body { overflow: visible; height: auto; background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA DE INICIO DE SESIÓN                                          -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" style="height:100%; display:flex; flex-direction:column; justify-content:space-between; background-color:#5A7A9C;">
+    <div class="sap-titlebar">
+      <span>Sistema de Control de Inventario de Equipos</span>
+      <span class="mono">[ _ ] [ # ] [ X ]</span>
+    </div>
+
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:12px; overflow-y:auto;">
+      <div class="bevel-out" style="width:100%; max-width:480px;">
+        <div class="sap-titlebar">
+          <span>Sistema de Control de Inventario de Equipos</span>
+          <span>Inicio de Sesión</span>
+        </div>
+
+        <div class="sap-toolbar">
+          <button type="button" class="sap-btn sap-btn-exec" onclick="document.getElementById('login-form').requestSubmit()">Iniciar Sesión</button>
+          <div class="sap-sep"></div>
+          <span style="color:#333;">Ingrese sus credenciales o elija un perfil de prueba abajo</span>
+        </div>
+
+        <div style="padding:12px; background-color:#E4E8EC;">
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="sap-groupbox">
+              <span class="sap-groupbox-title">Datos de Acceso</span>
+              <table style="width:100%; border-collapse:collapse; margin-top:4px;">
+                <tr>
+                  <td style="width:110px; padding:4px 0;"><label for="in-usuario">Usuario:</label></td>
+                  <td><input id="in-usuario" type="text" class="sap-field mono" style="width:200px;" value="rmendez" required /></td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;"><label for="in-clave">Contraseña:</label></td>
+                  <td><input id="in-clave" type="password" class="sap-field mono" style="width:200px;" value="Corp2026*" required /></td>
+                </tr>
+              </table>
+
+              <div id="login-msg" class="hidden" style="margin-top:8px; padding:4px 6px; background-color:#FFF0F0; border:1px solid #990000; color:#990000; font-weight:bold;"></div>
+
+              <div style="margin-top:10px; padding-top:8px; border-top:1px solid #B0B0B0; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:10.5px; color:#444;">Acceso seguro al sistema</span>
+                <button type="submit" class="sap-btn sap-btn-exec">Iniciar Sesión</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Acceso rápido por rol -->
+          <div class="sap-groupbox" style="margin-top:12px;">
+            <span class="sap-groupbox-title">Acceso Rápido por Rol (Demostración)</span>
+            <div style="margin-top:4px; margin-bottom:6px; color:#333; font-size:10.5px;">
+              Haga clic en un rol para entrar directamente y probar sus funciones:
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="sap-btn" style="justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;" onclick="quickLogin('rmendez')">
+                <strong>Administrador:</strong> Ramón Méndez
+              </button>
+              <button type="button" class="sap-btn" style="justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;" onclick="quickLogin('jchavez')">
+                <strong>Personal de TI:</strong> Josué Chávez
+              </button>
+              <button type="button" class="sap-btn" style="justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;" onclick="quickLogin('dguevara')">
+                <strong>Usuario Final:</strong> Daisy Guevara
+              </button>
+              <button type="button" class="sap-btn" style="justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;" onclick="quickLogin('wfigueroa')">
+                <strong>Admin. de BD:</strong> Wilber Figueroa
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sap-statusbar">
+      <div class="sap-status-left">
+        <span class="st-ok">Listo.</span>
+        <span>Ingrese su usuario y contraseña para entrar al sistema.</span>
+      </div>
+      <div class="sap-status-right">
+        <span class="sap-status-cell" id="login-clock">10:00:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ENTORNO PRINCIPAL DEL SISTEMA                                         -->
+  <!-- ===================================================================== -->
+  <div id="sap-desktop" class="hidden" style="height:100%; display:flex; flex-direction:column;">
+
+    <!-- 1. Barra superior de ventana -->
+    <div class="sap-titlebar no-print">
+      <span id="window-title">Sistema de Control de Inventario de Equipos - Inventario General</span>
+      <span class="mono" id="window-date">Fecha: 2026-11-29</span>
+    </div>
+
+    <!-- 2. Barra de navegación directa con botones claros -->
+    <div class="sap-toolbar no-print" id="top-nav-bar"></div>
+
+    <!-- 3. Sub-barra de módulo activo -->
+    <div class="sap-prog-header no-print">
+      <span id="prog-title">Inventario General</span>
+      <span style="font-size:11px; color:#0A246A;" id="prog-sub">Consulta de equipos registrados e historial completo</span>
+    </div>
+
+    <!-- 4. Cuerpo Principal: Área de Trabajo a ancho completo -->
+    <div style="flex:1; display:flex; overflow:hidden;">
+      <main id="sap-workspace" style="flex:1; background-color:#E4E8EC; padding:8px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+      </main>
+    </div>
+
+    <!-- 5. Barra de estado inferior clara -->
+    <footer class="sap-statusbar no-print">
+      <div class="sap-status-left">
+        <span id="sb-icon" class="st-ok">Listo.</span>
+        <span id="sb-text">Haga clic en cualquier equipo de la tabla para ver su historial completo.</span>
+      </div>
+      <div class="sap-status-right">
+        <span class="sap-status-cell" id="sb-user">-</span>
+        <span class="sap-status-cell" id="sb-role">-</span>
+        <span class="sap-status-cell" id="sb-clock">10:00:00</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATOS DEL SISTEMA EN MEMORIA
+    // =========================================================================
+    const FECHA_ACTUAL = "2026-11-29";
+
+    function sumarDias(fechaStr, dias) {
+      const d = new Date(fechaStr + "T00:00:00");
+      d.setDate(d.getDate() + dias);
+      return d.toISOString().split("T")[0];
+    }
+
+    function diasEntre(fechaInicio, fechaFin) {
+      const d1 = new Date(fechaInicio + "T00:00:00");
+      const d2 = new Date(fechaFin + "T00:00:00");
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function obtenerHoraActual() {
+      const d = new Date();
+      return d.toTimeString().split(" ")[0];
+    }
+
+    function ahoraStr() {
+      return FECHA_ACTUAL + " " + obtenerHoraActual();
+    }
+
+    setInterval(() => {
+      const hora = obtenerHoraActual();
+      const el1 = document.getElementById("sb-clock");
+      const el2 = document.getElementById("login-clock");
+      if (el1) el1.textContent = hora;
+      if (el2) el2.textContent = hora;
+    }, 1000);
+
+    // Departamentos
+    const departamentos = [
+      { idDepartamento: 1, nombre: "Contabilidad", ubicacion: "Edificio A, Piso 2" },
+      { idDepartamento: 2, nombre: "Ventas", ubicacion: "Edificio B, Piso 1" },
+      { idDepartamento: 3, nombre: "Recursos Humanos", ubicacion: "Edificio A, Piso 1" },
+      { idDepartamento: 4, nombre: "Tecnología (TI)", ubicacion: "Edificio Central, Piso 3" }
+    ];
+
+    // Usuarios del sistema
+    let usuarios = [
+      { idUsuario: 1, nombre: "Ramón Alexander Méndez Grande", cargo: "Jefe de Sistemas", perfil: "Administrador", departamento: "Tecnología (TI)", nombreUsuario: "rmendez", activo: true },
+      { idUsuario: 2, nombre: "Josué Adalberto Chávez Alfaro", cargo: "Coordinador de Soporte TI", perfil: "Soporte Técnico (TI)", departamento: "Tecnología (TI)", nombreUsuario: "jchavez", activo: true },
+      { idUsuario: 3, nombre: "José Alfredo Escobar Godines", cargo: "Técnico de Soporte TI", perfil: "Soporte Técnico (TI)", departamento: "Tecnología (TI)", nombreUsuario: "jescobar", activo: true },
+      { idUsuario: 4, nombre: "Wilber Osmaro Figueroa Magaña", cargo: "Administrador de Base de Datos", perfil: "Encargado de Base de Datos", departamento: "Tecnología (TI)", nombreUsuario: "wfigueroa", activo: true },
+      { idUsuario: 5, nombre: "Daisy Giselle Guevara Navas", cargo: "Analista Contable", perfil: "Empleado (Usuario Final)", departamento: "Contabilidad", nombreUsuario: "dguevara", activo: true },
+      { idUsuario: 6, nombre: "Andrea Michelle Pérez Monteagudo", cargo: "Especialista de RR. HH.", perfil: "Empleado (Usuario Final)", departamento: "Recursos Humanos", nombreUsuario: "aperez", activo: true },
+      { idUsuario: 7, nombre: "Diego Antonio Salazar Cortez", cargo: "Ejecutivo de Ventas", perfil: "Empleado (Usuario Final)", departamento: "Ventas", nombreUsuario: "dsalazar", activo: true },
+      { idUsuario: 8, nombre: "Douglas Alexander Valle Hernández", cargo: "Técnico de Infraestructura", perfil: "Soporte Técnico (TI)", departamento: "Tecnología (TI)", nombreUsuario: "dvalle", activo: true }
+    ];
+
+    // Inventario de Equipos
+    let equipos = [
+      { idEquipo: 1, tipo: "Laptop", marca: "Dell", modelo: "Latitude 5420", numeroSerie: "SN-DL5420-001", caracteristicas: "Intel Core i5, 16 GB RAM, SSD 512 GB", fechaAdquisicion: "2025-02-01", estado: "Activo" },
+      { idEquipo: 2, tipo: "Laptop", marca: "HP", modelo: "ProBook 450 G8", numeroSerie: "SN-HP450-002", caracteristicas: "Intel Core i5, 8 GB RAM, SSD 256 GB", fechaAdquisicion: "2024-06-15", estado: "Activo" },
+      { idEquipo: 3, tipo: "Laptop", marca: "Lenovo", modelo: "ThinkPad E14", numeroSerie: "SN-LNE14-003", caracteristicas: "AMD Ryzen 5, 16 GB RAM, SSD 512 GB", fechaAdquisicion: "2025-09-10", estado: "Activo" },
+      { idEquipo: 4, tipo: "Computadora de escritorio", marca: "HP", modelo: "ProDesk 400 G7", numeroSerie: "SN-HP400-004", caracteristicas: "Intel Core i3, 8 GB RAM, HDD 1 TB", fechaAdquisicion: "2022-03-01", estado: "Activo" },
+      { idEquipo: 5, tipo: "Servidor", marca: "Dell", modelo: "PowerEdge T40", numeroSerie: "SN-DLT40-005", caracteristicas: "Intel Xeon, 32 GB RAM, Arreglo RAID 1", fechaAdquisicion: "2025-08-10", estado: "En mantenimiento" },
+      { idEquipo: 6, tipo: "Impresora", marca: "Epson", modelo: "EcoTank L3250", numeroSerie: "SN-EP3250-006", caracteristicas: "Multifuncional de red con sistema continuo", fechaAdquisicion: "2023-01-20", estado: "Activo" }
+    ];
+
+    // Garantías
+    let garantias = [
+      { idGarantia: 1, idEquipo: 1, proveedor: "Dell Corporativo", fechaInicio: "2025-02-01", fechaFin: "2028-02-01" },
+      { idGarantia: 2, idEquipo: 2, proveedor: "HP Enterprise", fechaInicio: "2024-06-15", fechaFin: "2027-06-15" },
+      { idGarantia: 3, idEquipo: 4, proveedor: "HP Enterprise", fechaInicio: "2022-03-01", fechaFin: "2025-03-01" },
+      { idGarantia: 4, idEquipo: 5, proveedor: "Dell Corporativo", fechaInicio: "2025-08-10", fechaFin: "2030-08-10" }
+    ];
+
+    // Asignaciones
+    let asignaciones = [
+      { idAsignacion: 1, idEquipo: 1, idDepartamento: 1, idUsuarioResponsable: 5, idUsuarioRegistra: 1, fechaAsignacion: "2025-02-05", estado: "Vigente" },
+      { idAsignacion: 2, idEquipo: 2, idDepartamento: 1, idUsuarioResponsable: 5, idUsuarioRegistra: 1, fechaAsignacion: "2024-06-20", estado: "Vigente" },
+      { idAsignacion: 3, idEquipo: 3, idDepartamento: 2, idUsuarioResponsable: 7, idUsuarioRegistra: 1, fechaAsignacion: "2025-09-15", estado: "Vigente" },
+      { idAsignacion: 4, idEquipo: 4, idDepartamento: 2, idUsuarioResponsable: 7, idUsuarioRegistra: 1, fechaAsignacion: "2022-03-05", estado: "Vigente" },
+      { idAsignacion: 5, idEquipo: 6, idDepartamento: 3, idUsuarioResponsable: 6, idUsuarioRegistra: 1, fechaAsignacion: "2023-01-25", estado: "Vigente" }
+    ];
+
+    // Incidencias
+    let incidencias = [
+      { idIncidencia: 1, idEquipo: 5, descripcion: "Falla intermitente en fuente de poder redundante", fechaReporte: "2026-11-29", estado: "En atención" }
+    ];
+
+    // Mantenimientos
+    let mantenimientos = [
+      { idMantenimiento: 1, idEquipo: 5, idUsuario: 8, idIncidencia: 1, tipo: "Correctivo", fechaProgramada: "2026-12-01", fechaMantenimiento: null, descripcion: "Reemplazo de módulo de fuente de poder", estado: "Programado" },
+      { idMantenimiento: 2, idEquipo: 1, idUsuario: 2, idIncidencia: null, tipo: "Preventivo", fechaProgramada: "2026-12-29", fechaMantenimiento: null, descripcion: "Limpieza interna preventiva y actualización de BIOS", estado: "Programado" },
+      { idMantenimiento: 3, idEquipo: 4, idUsuario: 3, idIncidencia: null, tipo: "Preventivo", fechaProgramada: "2026-09-30", fechaMantenimiento: "2026-09-30", descripcion: "Mantenimiento preventivo anual y cambio de pasta térmica", estado: "Realizado" }
+    ];
+
+    // Procesos de Retiro / Bajas
+    let bajas = [
+      {
+        idBaja: 1,
+        idEquipo: 6,
+        fechaInicioRetiro: "2026-11-29",
+        fechaRetiro: "2026-12-04",
+        motivo: "Renovación tecnológica por cumplimiento de ciclo operativo",
+        estado: "Iniciada",
+        etapaAviso: "Pendiente Primer Aviso"
+      }
+    ];
+
+    // Recordatorios
+    let recordatorios = [
+      { idRecordatorio: 1, idEquipo: 1, idUsuarioGenera: 2, tipo: "Mantenimiento", descripcion: "Mantenimiento preventivo programado; por favor respalde sus archivos de trabajo.", fechaGeneracion: "2026-11-29 08:30:00" }
+    ];
+
+    // Notificaciones
+    let notificaciones = [
+      { idNotificacion: 1, idUsuario: 5, idBaja: null, idRecordatorio: 1, tipo: "Recordatorio", mensaje: "[Mantenimiento] Equipo SN-DL5420-001: Mantenimiento preventivo programado; por favor respalde sus archivos de trabajo.", fechaEnvio: "2026-11-29 08:30:01", confirmada: false, fechaConfirmacion: null }
+    ];
+
+    // Copias de seguridad diarias (últimas 7 copias)
+    let respaldos = [
+      { idCopia: 1, archivo: "InventarioTI_Respaldo_20261123.bak", fecha: "2026-11-23 02:00:00", origen: "Respaldo Automático Diario", tamano: "38.4 MB" },
+      { idCopia: 2, archivo: "InventarioTI_Respaldo_20261124.bak", fecha: "2026-11-24 02:00:00", origen: "Respaldo Automático Diario", tamano: "38.5 MB" },
+      { idCopia: 3, archivo: "InventarioTI_Respaldo_20261125.bak", fecha: "2026-11-25 02:00:00", origen: "Respaldo Automático Diario", tamano: "38.5 MB" },
+      { idCopia: 4, archivo: "InventarioTI_Respaldo_20261126.bak", fecha: "2026-11-26 02:00:00", origen: "Respaldo Automático Diario", tamano: "38.7 MB" },
+      { idCopia: 5, archivo: "InventarioTI_Respaldo_20261127.bak", fecha: "2026-11-27 02:00:00", origen: "Respaldo Automático Diario", tamano: "38.9 MB" },
+      { idCopia: 6, archivo: "InventarioTI_Respaldo_20261128.bak", fecha: "2026-11-28 02:00:00", origen: "Respaldo Automático Diario", tamano: "39.0 MB" },
+      { idCopia: 7, archivo: "InventarioTI_Respaldo_20261129.bak", fecha: "2026-11-29 02:00:00", origen: "Respaldo Automático Diario", tamano: "39.2 MB" }
+    ];
+
+    // Estado de interfaz
+    let currentUser = null;
+    let activeScreen = "inventario";
+    let selectedEquipoId = 1;
+    let activeDetailTab = "datos";
+    let filterState = { serie: "", tipo: "", estado: "" };
+
+    // Pantallas disponibles
+    const PANTALLAS = [
+      { id: "inventario", nombre: "Inventario General", sub: "Consulta de equipos registrados e historial completo", roles: ["Administrador", "Soporte Técnico (TI)", "Empleado (Usuario Final)", "Encargado de Base de Datos"] },
+      { id: "registrar", nombre: "Registrar Equipo", sub: "Ingreso de nuevos equipos, actualización y garantías", roles: ["Administrador", "Soporte Técnico (TI)"] },
+      { id: "asignar", nombre: "Asignar / Trasladar", sub: "Entrega de equipos a empleados y cambio de departamento", roles: ["Administrador", "Soporte Técnico (TI)"] },
+      { id: "mantenimiento", nombre: "Mantenimiento y Fallas", sub: "Reporte de fallas técnicas y programación de mantenimientos", roles: ["Administrador", "Soporte Técnico (TI)"] },
+      { id: "retiros", nombre: "Retiro de Equipos", sub: "Programación de bajas y avisos automáticos al empleado", roles: ["Administrador", "Soporte Técnico (TI)"] },
+      { id: "avisos", nombre: "Mis Avisos", sub: "Notificaciones recibidas y envío de recordatorios", roles: ["Administrador", "Soporte Técnico (TI)", "Empleado (Usuario Final)"] },
+      { id: "reportes", nombre: "Reportes", sub: "Consultas consolidadas de equipos por estado", roles: ["Administrador", "Soporte Técnico (TI)", "Encargado de Base de Datos"] },
+      { id: "usuarios", nombre: "Usuarios y Respaldos", sub: "Control de cuentas del sistema y copias de seguridad", roles: ["Administrador", "Encargado de Base de Datos"] }
+    ];
+
+    // =========================================================================
+    // UTILIDADES DE INTERFAZ Y ESTADO
+    // =========================================================================
+    function setStatus(tipo, mensaje) {
+      const icon = document.getElementById("sb-icon");
+      const text = document.getElementById("sb-text");
+      text.textContent = mensaje;
+      icon.className = "";
+      if (tipo === "OK") {
+        icon.textContent = "Listo.";
+        icon.classList.add("st-ok");
+      } else if (tipo === "WARN") {
+        icon.textContent = "Aviso:";
+        icon.classList.add("st-warn");
+      } else {
+        icon.textContent = "Atención:";
+        icon.classList.add("st-err");
+      }
+    }
+
+    function getNombreUsuario(id) {
+      const u = usuarios.find(x => x.idUsuario === id);
+      return u ? u.nombre : "Sin asignar";
+    }
+
+    function getNombreDepto(id) {
+      const d = departamentos.find(x => x.idDepartamento === id);
+      return d ? d.nombre : "-";
+    }
+
+    function getAsignacionVigente(idEquipo) {
+      return asignaciones.find(a => a.idEquipo === idEquipo && a.estado === "Vigente");
+    }
+
+    function formatEstadoText(estado) {
+      if (estado === "Activo" || estado === "Vigente" || estado === "Realizado" || estado === "Cerrada" || estado === "Ejecutada") {
+        return `<span class="st-ok">${estado}</span>`;
+      }
+      if (estado === "En mantenimiento" || estado === "Programado" || estado === "En atención" || estado === "Iniciada") {
+        return `<span class="st-warn">${estado}</span>`;
+      }
+      return `<span class="st-err">${estado}</span>`;
+    }
+
+    // =========================================================================
+    // INICIO DE SESIÓN Y CONTROL DE PERFILES
+    // =========================================================================
+    function quickLogin(usuario) {
+      document.getElementById("in-usuario").value = usuario;
+      document.getElementById("in-clave").value = "Corp2026*";
+      document.getElementById("login-form").requestSubmit();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const usr = document.getElementById("in-usuario").value.trim().toLowerCase();
+      const pwd = document.getElementById("in-clave").value.trim();
+      const msg = document.getElementById("login-msg");
+
+      if (!usr || !pwd) {
+        msg.textContent = "Por favor ingrese su usuario y contraseña.";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      const found = usuarios.find(u => u.nombreUsuario.toLowerCase() === usr);
+      if (!found) {
+        msg.textContent = "El usuario ingresado no existe. Verifique e intente de nuevo.";
+        msg.classList.remove("hidden");
+        return;
+      }
+      if (!found.activo) {
+        msg.textContent = "Esta cuenta está desactivada. Comuníquese con el Administrador.";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      msg.classList.add("hidden");
+      currentUser = found;
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("sap-desktop").classList.remove("hidden");
+
+      document.getElementById("sb-user").textContent = currentUser.nombre;
+      document.getElementById("sb-role").textContent = currentUser.perfil;
+
+      if (currentUser.perfil === "Empleado (Usuario Final)") {
+        navigateTo("avisos");
+      } else if (currentUser.perfil === "Encargado de Base de Datos") {
+        navigateTo("usuarios");
+      } else {
+        navigateTo("inventario");
+      }
+      setStatus("OK", `Bienvenido(a) ${currentUser.nombre}. Haga clic en cualquier opción del menú para comenzar.`);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("sap-desktop").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function renderNavigation() {
+      const topBar = document.getElementById("top-nav-bar");
+      const botonesTop = PANTALLAS.map(p => {
+        const permitido = p.roles.includes(currentUser.perfil);
+        const activo = p.id === activeScreen;
+        return `<button type="button" class="sap-btn ${activo ? 'sap-nav-btn-active' : ''}" ${!permitido ? 'disabled title="No disponible para su rol"' : ''} onclick="navigateTo('${p.id}')">${p.nombre}</button>`;
+      }).join("");
+
+      topBar.innerHTML = `
+        ${botonesTop}
+        <div style="margin-left:auto; display:flex; align-items:center; gap:6px;">
+          <button type="button" class="sap-btn" onclick="window.print()">Imprimir</button>
+          <button type="button" class="sap-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+      `;
+    }
+
+    function navigateTo(screenId) {
+      const scr = PANTALLAS.find(t => t.id === screenId);
+      if (!scr) return;
+      if (!scr.roles.includes(currentUser.perfil)) {
+        setStatus("ERR", `Su rol (${currentUser.perfil}) no tiene permiso para acceder a "${scr.nombre}".`);
+        return;
+      }
+
+      activeScreen = screenId;
+      document.getElementById("window-title").textContent = `Sistema de Control de Inventario de Equipos - ${scr.nombre}`;
+      document.getElementById("prog-title").textContent = scr.nombre;
+      document.getElementById("prog-sub").textContent = scr.sub;
+      renderNavigation();
+
+      const ws = document.getElementById("sap-workspace");
+      switch (screenId) {
+        case "inventario": ws.innerHTML = renderInventario(); break;
+        case "registrar": ws.innerHTML = renderRegistrar(); break;
+        case "asignar": ws.innerHTML = renderAsignar(); break;
+        case "mantenimiento": ws.innerHTML = renderMantenimiento(); break;
+        case "retiros": ws.innerHTML = renderRetiros(); break;
+        case "avisos": ws.innerHTML = renderAvisos(); break;
+        case "reportes": ws.innerHTML = renderReportes(); break;
+        case "usuarios": ws.innerHTML = renderUsuarios(); break;
+      }
+    }
+
+    // =========================================================================
+    // 1. INVENTARIO GENERAL (MAESTRO - DETALLE)
+    // =========================================================================
+    function renderInventario() {
+      const isUsuarioFinal = currentUser.perfil === "Empleado (Usuario Final)";
+      let lista = equipos;
+
+      if (isUsuarioFinal) {
+        const ids = asignaciones.filter(a => a.idUsuarioResponsable === currentUser.idUsuario && a.estado === "Vigente").map(a => a.idEquipo);
+        lista = equipos.filter(e => ids.includes(e.idEquipo));
+      }
+
+      if (filterState.serie) {
+        lista = lista.filter(e =>
+          e.numeroSerie.toLowerCase().includes(filterState.serie.toLowerCase()) ||
+          e.modelo.toLowerCase().includes(filterState.serie.toLowerCase()) ||
+          e.marca.toLowerCase().includes(filterState.serie.toLowerCase())
+        );
+      }
+      if (filterState.tipo) {
+        lista = lista.filter(e => e.tipo === filterState.tipo);
+      }
+      if (filterState.estado) {
+        lista = lista.filter(e => e.estado === filterState.estado);
+      }
+
+      if (lista.length > 0 && !lista.some(e => e.idEquipo === selectedEquipoId)) {
+        selectedEquipoId = lista[0].idEquipo;
+      }
+      const eqSel = lista.find(e => e.idEquipo === selectedEquipoId) || null;
+
+      return `
+        <!-- Filtros de Búsqueda -->
+        <div class="sap-groupbox">
+          <span class="sap-groupbox-title">Filtros de Búsqueda</span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:2px;">
+            <div style="display:flex; align-items:center; gap:4px;">
+              <label for="sel-serie">Buscar por Serie:</label>
+              <input id="sel-serie" type="text" class="sap-field mono" style="width:155px;" value="${filterState.serie}" placeholder="Ej. SN-DL5420-001" />
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <label for="sel-tipo">Tipo de Equipo:</label>
+              <select id="sel-tipo" class="sap-select" style="width:155px;">
+                <option value="">Todos los tipos</option>
+                <option value="Laptop" ${filterState.tipo === 'Laptop' ? 'selected' : ''}>Laptop</option>
+                <option value="Computadora de escritorio" ${filterState.tipo === 'Computadora de escritorio' ? 'selected' : ''}>Computadora de escritorio</option>
+                <option value="Servidor" ${filterState.tipo === 'Servidor' ? 'selected' : ''}>Servidor</option>
+                <option value="Monitor" ${filterState.tipo === 'Monitor' ? 'selected' : ''}>Monitor</option>
+                <option value="Impresora" ${filterState.tipo === 'Impresora' ? 'selected' : ''}>Impresora</option>
+                <option value="Otro" ${filterState.tipo === 'Otro' ? 'selected' : ''}>Otro</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <label for="sel-estado">Estado:</label>
+              <select id="sel-estado" class="sap-select" style="width:135px;">
+                <option value="">Todos los estados</option>
+                <option value="Activo" ${filterState.estado === 'Activo' ? 'selected' : ''}>Activo</option>
+                <option value="En mantenimiento" ${filterState.estado === 'En mantenimiento' ? 'selected' : ''}>En mantenimiento</option>
+                <option value="Dado de baja" ${filterState.estado === 'Dado de baja' ? 'selected' : ''}>Dado de baja</option>
+              </select>
+            </div>
+            <button type="button" class="sap-btn sap-btn-exec" onclick="ejecutarBusquedaInventario()">Buscar</button>
+            <button type="button" class="sap-btn" onclick="verTodosInventario()">Ver Todos</button>
+            <span style="margin-left:auto; font-size:11px; color:#333;">Equipos mostrados: <strong>${lista.length}</strong></span>
+          </div>
+        </div>
+
+        <!-- Tabla Principal de Equipos -->
+        <div class="alv-container" style="max-height:215px;">
+          <table class="alv-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">Sel.</th>
+                <th>Tipo de Equipo</th>
+                <th>Marca</th>
+                <th>Modelo</th>
+                <th>Número de Serie</th>
+                <th>Fecha de Compra</th>
+                <th>Estado</th>
+                <th>Empleado Asignado</th>
+                <th>Departamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lista.length === 0 ? `<tr><td colspan="9" style="text-align:center; padding:10px;">No se encontraron equipos con los filtros seleccionados.</td></tr>` :
+                lista.map(eq => {
+                  const asig = getAsignacionVigente(eq.idEquipo);
+                  const isSel = eq.idEquipo === selectedEquipoId;
+                  return `
+                    <tr class="${isSel ? 'selected-row' : ''}" style="cursor:pointer;" onclick="selectEquipoRow(${eq.idEquipo})">
+                      <td class="mono" style="text-align:center;">${isSel ? '[X]' : '[ ]'}</td>
+                      <td>${eq.tipo}</td>
+                      <td>${eq.marca}</td>
+                      <td>${eq.modelo}</td>
+                      <td class="mono" style="color:#0A246A;">${eq.numeroSerie}</td>
+                      <td class="mono">${eq.fechaAdquisicion}</td>
+                      <td>${formatEstadoText(eq.estado)}</td>
+                      <td>${asig ? getNombreUsuario(asig.idUsuarioResponsable) : 'Disponible en bodega'}</td>
+                      <td>${asig ? getNombreDepto(asig.idDepartamento) : '-'}</td>
+                    </tr>
+                  `;
+                }).join("")
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Panel Detalle e Historial del Equipo Seleccionado -->
+        ${eqSel ? renderEquipoDetailPanel(eqSel, isUsuarioFinal) : ''}
+      `;
+    }
+
+    function ejecutarBusquedaInventario() {
+      filterState.serie = document.getElementById("sel-serie").value.trim();
+      filterState.tipo = document.getElementById("sel-tipo").value;
+      filterState.estado = document.getElementById("sel-estado").value;
+      navigateTo("inventario");
+      setStatus("OK", "Búsqueda aplicada sobre el inventario de equipos.");
+    }
+
+    function verTodosInventario() {
+      filterState = { serie: "", tipo: "", estado: "" };
+      navigateTo("inventario");
+      setStatus("OK", "Mostrando todos los equipos registrados en el inventario.");
+    }
+
+    function selectEquipoRow(idEquipo) {
+      selectedEquipoId = idEquipo;
+      navigateTo("inventario");
+      const eq = equipos.find(x => x.idEquipo === idEquipo);
+      if (eq) setStatus("OK", `Mostrando el detalle e historial completo del equipo ${eq.numeroSerie} (${eq.marca} ${eq.modelo}).`);
+    }
+
+    function switchDetailTab(tabName) {
+      activeDetailTab = tabName;
+      navigateTo("inventario");
+    }
+
+    function renderEquipoDetailPanel(eq, isUsuarioFinal) {
+      const asigVigente = getAsignacionVigente(eq.idEquipo);
+      const histAsig = asignaciones.filter(a => a.idEquipo === eq.idEquipo);
+      const histGar = garantias.filter(g => g.idEquipo === eq.idEquipo);
+      const histInc = incidencias.filter(i => i.idEquipo === eq.idEquipo);
+      const histMant = mantenimientos.filter(m => m.idEquipo === eq.idEquipo);
+      const bajaEq = bajas.find(b => b.idEquipo === eq.idEquipo);
+
+      let tabBody = "";
+      if (activeDetailTab === "datos") {
+        tabBody = `
+          <div style="margin-bottom:8px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; align-items:center;">
+            <div>
+              <strong>Características Técnicas:</strong> ${eq.caracteristicas || 'Sin detalle'} |
+              <strong>Estado Actual:</strong> ${formatEstadoText(eq.estado)}
+            </div>
+            ${(!isUsuarioFinal && eq.estado !== "Dado de baja") ? `
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="sap-btn" onclick="navigateTo('registrar')">Editar Equipo</button>
+                <button type="button" class="sap-btn" onclick="navigateTo('asignar')">Asignar / Trasladar</button>
+                <button type="button" class="sap-btn" onclick="navigateTo('retiros')">Programar Retiro</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="alv-container" style="max-height:125px;">
+            <table class="alv-table">
+              <thead><tr><th>Proveedor de Garantía</th><th>Fecha Inicio</th><th>Fecha Vencimiento</th><th>Días Restantes</th><th>Estado de Garantía</th></tr></thead>
+              <tbody>
+                ${histGar.length === 0 ? '<tr><td colspan="5">Este equipo no tiene garantía registrada.</td></tr>' :
+                  histGar.map(g => {
+                    const dias = diasEntre(FECHA_ACTUAL, g.fechaFin);
+                    const vig = FECHA_ACTUAL >= g.fechaInicio && dias >= 0;
+                    return `<tr><td>${g.proveedor}</td><td class="mono">${g.fechaInicio}</td><td class="mono">${g.fechaFin}</td><td class="mono">${vig ? dias + ' días' : '0 días'}</td><td>${vig ? '<span class="st-ok">VIGENTE</span>' : '<span class="st-err">VENCIDA</span>'}</td></tr>`;
+                  }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (activeDetailTab === "duenos") {
+        tabBody = `
+          <div style="margin-bottom:6px;">
+            <strong>Dueño / Responsable Actual:</strong> ${asigVigente ? `${getNombreUsuario(asigVigente.idUsuarioResponsable)} - Departamento de ${getNombreDepto(asigVigente.idDepartamento)} (Desde el ${asigVigente.fechaAsignacion})` : 'Disponible en bodega (sin empleado asignado)'}
+          </div>
+          <div class="alv-container" style="max-height:125px;">
+            <table class="alv-table">
+              <thead><tr><th>Fecha de Entrega</th><th>Empleado Responsable</th><th>Departamento</th><th>Entregado Por</th><th>Estado de Asignación</th></tr></thead>
+              <tbody>
+                ${histAsig.length === 0 ? '<tr><td colspan="5">Este equipo aún no ha sido asignado a ningún empleado.</td></tr>' :
+                  [...histAsig].reverse().map(a => `<tr><td class="mono">${a.fechaAsignacion}</td><td>${getNombreUsuario(a.idUsuarioResponsable)}</td><td>${getNombreDepto(a.idDepartamento)}</td><td>${getNombreUsuario(a.idUsuarioRegistra)}</td><td>${formatEstadoText(a.estado)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (activeDetailTab === "mantenimiento") {
+        tabBody = `
+          <div class="alv-container" style="max-height:140px;">
+            <table class="alv-table">
+              <thead><tr><th>Tipo de Registro</th><th>Clasificación</th><th>Fecha</th><th>Estado</th><th>Detalle del Trabajo o Falla</th></tr></thead>
+              <tbody>
+                ${(histInc.length === 0 && histMant.length === 0) ? '<tr><td colspan="5">No hay fallas ni mantenimientos registrados para este equipo.</td></tr>' :
+                  histInc.map(i => `<tr><td>Falla Reportada #${i.idIncidencia}</td><td>Incidencia</td><td class="mono">${i.fechaReporte}</td><td>${formatEstadoText(i.estado)}</td><td>${i.descripcion}</td></tr>`).join("") +
+                  histMant.map(m => `<tr><td>Mantenimiento #${m.idMantenimiento}</td><td>${m.tipo}</td><td class="mono">${m.fechaMantenimiento || m.fechaProgramada}</td><td>${formatEstadoText(m.estado)}</td><td>${m.descripcion}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (activeDetailTab === "retiro") {
+        tabBody = bajaEq ? `
+          <table style="width:100%; border-collapse:collapse;">
+            <tr>
+              <td style="width:170px; padding:3px;"><strong>Estado del Retiro:</strong></td>
+              <td style="width:200px;">${formatEstadoText(bajaEq.estado)} (${bajaEq.etapaAviso})</td>
+              <td style="width:170px; padding:3px;"><strong>Fecha Programada de Retiro:</strong></td>
+              <td class="mono"><strong>${bajaEq.fechaRetiro}</strong></td>
+            </tr>
+            <tr>
+              <td style="padding:3px;"><strong>Fecha de Solicitud:</strong></td>
+              <td class="mono">${bajaEq.fechaInicioRetiro}</td>
+              <td style="padding:3px;"><strong>Avisos al Empleado:</strong></td>
+              <td class="mono">1er Aviso: ${sumarDias(bajaEq.fechaRetiro, -5)} | Último: ${sumarDias(bajaEq.fechaRetiro, -1)}</td>
+            </tr>
+            <tr>
+              <td style="padding:3px;"><strong>Motivo del Retiro:</strong></td>
+              <td colspan="3">${bajaEq.motivo}</td>
+            </tr>
+          </table>
+        ` : `<div style="padding:8px;">El equipo <strong>${eq.numeroSerie}</strong> está operativo y no tiene ningún proceso de retiro iniciado.</div>`;
+      }
+
+      return `
+        <div style="flex:1; display:flex; flex-direction:column;">
+          <div style="font-weight:bold; color:#0A246A; margin-bottom:2px;">
+            Detalle e Historial del Equipo Seleccionado: <span class="mono">${eq.numeroSerie}</span> (${eq.marca} ${eq.modelo})
+          </div>
+          <div class="sap-tabs">
+            <div class="sap-tab ${activeDetailTab === 'datos' ? 'active' : ''}" onclick="switchDetailTab('datos')">Datos y Garantía</div>
+            <div class="sap-tab ${activeDetailTab === 'duenos' ? 'active' : ''}" onclick="switchDetailTab('duenos')">Historial de Dueños (${histAsig.length})</div>
+            <div class="sap-tab ${activeDetailTab === 'mantenimiento' ? 'active' : ''}" onclick="switchDetailTab('mantenimiento')">Mantenimiento y Fallas (${histInc.length + histMant.length})</div>
+            <div class="sap-tab ${activeDetailTab === 'retiro' ? 'active' : ''}" onclick="switchDetailTab('retiro')">Estado de Retiro (${bajaEq ? bajaEq.estado : 'Sin retiro'})</div>
+          </div>
+          <div class="sap-tab-content" style="flex:1;">
+            ${tabBody}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. REGISTRAR EQUIPO
+    // =========================================================================
+    function renderRegistrar() {
+      const editables = equipos.filter(e => e.estado !== "Dado de baja");
+      const eqEdit = editables.find(e => e.idEquipo === selectedEquipoId) || editables[0];
+
+      return `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:10px;">
+          <!-- Formulario Nuevo Equipo -->
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">Ingresar Nuevo Equipo al Inventario</span>
+            <form onsubmit="handleAltaEquipo(event)" style="margin-top:4px;">
+              <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                  <td style="width:130px; padding:3px 0;">Tipo de Equipo *:</td>
+                  <td>
+                    <select id="n-tipo" class="sap-select" style="width:100%;">
+                      <option value="Laptop">Laptop</option>
+                      <option value="Computadora de escritorio">Computadora de escritorio</option>
+                      <option value="Servidor">Servidor</option>
+                      <option value="Monitor">Monitor</option>
+                      <option value="Impresora">Impresora</option>
+                      <option value="Otro">Otro</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Marca *:</td>
+                  <td><input id="n-marca" type="text" class="sap-field" style="width:100%;" placeholder="Ej. Dell" required /></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Modelo *:</td>
+                  <td><input id="n-modelo" type="text" class="sap-field" style="width:100%;" placeholder="Ej. Latitude 5440" required /></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Número de Serie *:</td>
+                  <td><input id="n-serie" type="text" class="sap-field mono" style="width:100%; text-transform:uppercase;" placeholder="Ej. SN-DL5440-007" required /></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Fecha de Compra *:</td>
+                  <td><input id="n-fecha" type="date" class="sap-field mono" style="width:150px;" value="${FECHA_ACTUAL}" required /></td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Características:</td>
+                  <td><input id="n-caract" type="text" class="sap-field" style="width:100%;" placeholder="Ej. Core i5, 16GB RAM, SSD 512GB" /></td>
+                </tr>
+              </table>
+              <div style="margin-top:8px; text-align:right;">
+                <button type="submit" class="sap-btn sap-btn-exec">Guardar Equipo</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Actualizar Equipo Existente -->
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">Actualizar Datos de Equipo Existente</span>
+            ${eqEdit ? `
+              <form onsubmit="handleEditarEquipo(event)" style="margin-top:4px;">
+                <table style="width:100%; border-collapse:collapse;">
+                  <tr>
+                    <td style="width:130px; padding:3px 0;">Elegir Equipo:</td>
+                    <td>
+                      <select id="e-id" class="sap-select mono" style="width:100%;" onchange="cambiarEquipoEdicion()">
+                        ${editables.map(e => `<option value="${e.idEquipo}" ${e.idEquipo === eqEdit.idEquipo ? 'selected' : ''}>${e.numeroSerie} - ${e.marca} ${e.modelo}</option>`).join("")}
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 0;">Marca *:</td>
+                    <td><input id="e-marca" type="text" class="sap-field" style="width:100%;" value="${eqEdit.marca}" required /></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 0;">Modelo *:</td>
+                    <td><input id="e-modelo" type="text" class="sap-field" style="width:100%;" value="${eqEdit.modelo}" required /></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 0;">Características:</td>
+                    <td><input id="e-caract" type="text" class="sap-field" style="width:100%;" value="${eqEdit.caracteristicas || ''}" /></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:3px 0;">Estado:</td>
+                    <td>
+                      <select id="e-estado" class="sap-select" style="width:180px;">
+                        <option value="Activo" ${eqEdit.estado === 'Activo' ? 'selected' : ''}>Activo</option>
+                        <option value="En mantenimiento" ${eqEdit.estado === 'En mantenimiento' ? 'selected' : ''}>En mantenimiento</option>
+                        <option value="Dado de baja">Dado de baja (Use Retiro de Equipos)</option>
+                      </select>
+                    </td>
+                  </tr>
+                </table>
+                <div style="margin-top:6px; font-size:10.5px; color:#333;">
+                  Para dar de baja definitiva un equipo, utilice la pantalla "Retiro de Equipos".
+                </div>
+                <div style="margin-top:8px; text-align:right;">
+                  <button type="submit" class="sap-btn sap-btn-exec">Guardar Cambios</button>
+                </div>
+              </form>
+            ` : '<div style="padding:8px;">No hay equipos disponibles para editar.</div>'}
+          </div>
+        </div>
+
+        <!-- Registro de Garantías -->
+        <div class="sap-groupbox" style="flex:1; display:flex; flex-direction:column;">
+          <span class="sap-groupbox-title">Garantías de Proveedor</span>
+          <form onsubmit="handleAltaGarantia(event)" style="margin-top:4px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+            <div>
+              <label style="display:block; margin-bottom:2px;">Equipo:</label>
+              <select id="g-equipo" class="sap-select mono" style="width:210px;">
+                ${equipos.map(e => `<option value="${e.idEquipo}">${e.numeroSerie} - ${e.marca} ${e.modelo}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:2px;">Proveedor *:</label>
+              <input id="g-prov" type="text" class="sap-field" style="width:160px;" placeholder="Ej. Dell Corporativo" required />
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:2px;">Fecha Inicio *:</label>
+              <input id="g-inicio" type="date" class="sap-field mono" style="width:130px;" value="${FECHA_ACTUAL}" required />
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:2px;">Fecha Vencimiento *:</label>
+              <input id="g-fin" type="date" class="sap-field mono" style="width:130px;" value="${sumarDias(FECHA_ACTUAL, 1095)}" required />
+            </div>
+            <button type="submit" class="sap-btn sap-btn-exec">Registrar Garantía</button>
+          </form>
+
+          <div class="alv-container" style="flex:1; margin-top:8px;">
+            <table class="alv-table">
+              <thead><tr><th>Número de Serie</th><th>Equipo</th><th>Proveedor</th><th>Inicio</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+              <tbody>
+                ${garantias.map(g => {
+                  const eq = equipos.find(x => x.idEquipo === g.idEquipo);
+                  const vig = FECHA_ACTUAL >= g.fechaInicio && FECHA_ACTUAL <= g.fechaFin;
+                  return `<tr><td class="mono">${eq ? eq.numeroSerie : '-'}</td><td>${eq ? eq.marca + ' ' + eq.modelo : '-'}</td><td>${g.proveedor}</td><td class="mono">${g.fechaInicio}</td><td class="mono">${g.fechaFin}</td><td>${vig ? '<span class="st-ok">VIGENTE</span>' : '<span class="st-err">VENCIDA</span>'}</td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function cambiarEquipoEdicion() {
+      selectedEquipoId = parseInt(document.getElementById("e-id").value, 10);
+      navigateTo("registrar");
+    }
+
+    function handleAltaEquipo(e) {
+      e.preventDefault();
+      const serie = document.getElementById("n-serie").value.trim().toUpperCase();
+      if (equipos.some(x => x.numeroSerie.toUpperCase() === serie)) {
+        setStatus("ERR", `Ya existe un equipo registrado con el número de serie '${serie}'.`);
+        return;
+      }
+      const nuevo = {
+        idEquipo: equipos.length + 1,
+        tipo: document.getElementById("n-tipo").value,
+        marca: document.getElementById("n-marca").value.trim(),
+        modelo: document.getElementById("n-modelo").value.trim(),
+        numeroSerie: serie,
+        caracteristicas: document.getElementById("n-caract").value.trim(),
+        fechaAdquisicion: document.getElementById("n-fecha").value,
+        estado: "Activo"
+      };
+      equipos.push(nuevo);
+      selectedEquipoId = nuevo.idEquipo;
+      navigateTo("registrar");
+      setStatus("OK", `El equipo '${serie}' (${nuevo.marca} ${nuevo.modelo}) fue guardado correctamente.`);
+    }
+
+    function handleEditarEquipo(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById("e-id").value, 10);
+      const nuevoEstado = document.getElementById("e-estado").value;
+
+      if (nuevoEstado === "Dado de baja") {
+        setStatus("ERR", "Para dar de baja un equipo debe iniciar el proceso en la pantalla 'Retiro de Equipos'.");
+        return;
+      }
+
+      const eq = equipos.find(x => x.idEquipo === id);
+      if (!eq) return;
+      eq.marca = document.getElementById("e-marca").value.trim();
+      eq.modelo = document.getElementById("e-modelo").value.trim();
+      eq.caracteristicas = document.getElementById("e-caract").value.trim();
+      eq.estado = nuevoEstado;
+
+      navigateTo("registrar");
+      setStatus("OK", `Los datos del equipo ${eq.numeroSerie} fueron actualizados.`);
+    }
+
+    function handleAltaGarantia(e) {
+      e.preventDefault();
+      const ini = document.getElementById("g-inicio").value;
+      const fin = document.getElementById("g-fin").value;
+      if (fin < ini) {
+        setStatus("ERR", "La fecha de vencimiento no puede ser anterior a la fecha de inicio.");
+        return;
+      }
+      garantias.push({
+        idGarantia: garantias.length + 1,
+        idEquipo: parseInt(document.getElementById("g-equipo").value, 10),
+        proveedor: document.getElementById("g-prov").value.trim(),
+        fechaInicio: ini,
+        fechaFin: fin
+      });
+      navigateTo("registrar");
+      setStatus("OK", "La garantía fue registrada correctamente.");
+    }
+
+    // =========================================================================
+    // 3. ASIGNAR / TRASLADAR
+    // =========================================================================
+    function renderAsignar() {
+      const disponibles = equipos.filter(e => e.estado !== "Dado de baja");
+      const empleados = usuarios.filter(u => u.perfil === "Empleado (Usuario Final)" && u.activo);
+
+      return `
+        <div class="sap-groupbox">
+          <span class="sap-groupbox-title">Asignar o Trasladar Equipo a un Empleado</span>
+          <div style="background-color:#FFFDE0; border:1px solid #B8A850; padding:4px 6px; margin-top:4px; margin-bottom:8px; font-weight:bold; color:#333;">
+            Regla: Un empleado puede tener máximo 2 laptops asignadas al mismo tiempo. Si el equipo ya tenía dueño, su asignación anterior se cerrará automáticamente.
+          </div>
+          <form onsubmit="handleAsignar(event)">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+              <div>
+                <label style="display:block; margin-bottom:2px;">1. Seleccione el Equipo:</label>
+                <select id="a-equipo" class="sap-select mono" style="width:100%;">
+                  ${disponibles.map(e => {
+                    const curr = getAsignacionVigente(e.idEquipo);
+                    return `<option value="${e.idEquipo}">${e.numeroSerie} (${e.tipo}) ${curr ? '[Actual: ' + getNombreUsuario(curr.idUsuarioResponsable) + ']' : '[Disponible]'}</option>`;
+                  }).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">2. Nuevo Empleado Responsable:</label>
+                <select id="a-usuario" class="sap-select" style="width:100%;">
+                  ${empleados.map(u => {
+                    const cnt = asignaciones.filter(a => a.idUsuarioResponsable === u.idUsuario && a.estado === "Vigente" && equipos.find(eq => eq.idEquipo === a.idEquipo)?.tipo === "Laptop").length;
+                    return `<option value="${u.idUsuario}">${u.nombre} (Laptops actuales: ${cnt} de 2)</option>`;
+                  }).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">3. Departamento Destino:</label>
+                <select id="a-depto" class="sap-select" style="width:100%;">
+                  ${departamentos.map(d => `<option value="${d.idDepartamento}">${d.nombre} (${d.ubicacion})</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:8px; text-align:right;">
+              <button type="submit" class="sap-btn sap-btn-exec">Guardar Asignación</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="sap-groupbox" style="flex:1; display:flex; flex-direction:column;">
+          <span class="sap-groupbox-title">Historial de Asignaciones y Traslados</span>
+          <div class="alv-container" style="flex:1; margin-top:4px;">
+            <table class="alv-table">
+              <thead><tr><th>Número de Serie</th><th>Tipo</th><th>Empleado Responsable</th><th>Departamento</th><th>Fecha de Entrega</th><th>Registrado Por</th><th>Estado</th></tr></thead>
+              <tbody>
+                ${[...asignaciones].reverse().map(a => {
+                  const eq = equipos.find(x => x.idEquipo === a.idEquipo);
+                  return `<tr><td class="mono">${eq ? eq.numeroSerie : '-'}</td><td>${eq ? eq.tipo : '-'}</td><td>${getNombreUsuario(a.idUsuarioResponsable)}</td><td>${getNombreDepto(a.idDepartamento)}</td><td class="mono">${a.fechaAsignacion}</td><td>${getNombreUsuario(a.idUsuarioRegistra)}</td><td>${formatEstadoText(a.estado)}</td></tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAsignar(e) {
+      e.preventDefault();
+      const idEquipo = parseInt(document.getElementById("a-equipo").value, 10);
+      const idUsuarioResponsable = parseInt(document.getElementById("a-usuario").value, 10);
+      const idDepartamento = parseInt(document.getElementById("a-depto").value, 10);
+
+      const eq = equipos.find(x => x.idEquipo === idEquipo);
+      if (!eq || eq.estado === "Dado de baja") {
+        setStatus("ERR", "Este equipo ya fue dado de baja y no se puede asignar.");
+        return;
+      }
+
+      if (eq.tipo === "Laptop") {
+        const vigentes = asignaciones.filter(a => {
+          if (a.idUsuarioResponsable !== idUsuarioResponsable || a.estado !== "Vigente") return false;
+          if (a.idEquipo === idEquipo) return false;
+          const item = equipos.find(x => x.idEquipo === a.idEquipo);
+          return item && item.tipo === "Laptop";
+        }).length;
+
+        if (vigentes >= 2) {
+          setStatus("ERR", `No se puede asignar: ${getNombreUsuario(idUsuarioResponsable)} ya tiene 2 laptops asignadas actualmente.`);
+          return;
+        }
+      }
+
+      const prev = getAsignacionVigente(idEquipo);
+      if (prev) prev.estado = "Cerrada";
+
+      asignaciones.push({
+        idAsignacion: asignaciones.length + 1,
+        idEquipo,
+        idDepartamento,
+        idUsuarioResponsable,
+        idUsuarioRegistra: currentUser.idUsuario,
+        fechaAsignacion: FECHA_ACTUAL,
+        estado: "Vigente"
+      });
+
+      navigateTo("asignar");
+      setStatus("OK", `El equipo ${eq.numeroSerie} fue asignado correctamente a ${getNombreUsuario(idUsuarioResponsable)}.`);
+    }
+
+    // =========================================================================
+    // 4. MANTENIMIENTO Y FALLAS
+    // =========================================================================
+    function renderMantenimiento() {
+      const activos = equipos.filter(e => e.estado !== "Dado de baja");
+
+      return `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:10px;">
+          <!-- Bloque 1: Reportar una Falla -->
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">1. Reportar una Falla</span>
+            <form onsubmit="handleInc(event)" style="margin-top:4px;">
+              <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                  <td style="width:115px; padding:3px 0;">Equipo con Falla *:</td>
+                  <td>
+                    <select id="i-eq" class="sap-select mono" style="width:100%;">
+                      ${activos.map(e => `<option value="${e.idEquipo}">${e.numeroSerie} - ${e.marca} ${e.modelo}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Descripción *:</td>
+                  <td><input id="i-desc" type="text" class="sap-field" style="width:100%;" placeholder="Explique qué falla presenta el equipo..." required /></td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding-top:4px;">
+                    <label><input id="i-est" type="checkbox" checked /> Cambiar estado del equipo a "En mantenimiento"</label>
+                  </td>
+                </tr>
+              </table>
+              <div style="margin-top:8px; text-align:right;">
+                <button type="submit" class="sap-btn sap-btn-exec">Guardar Reporte de Falla</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Bloque 2: Programar o Registrar Mantenimiento -->
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">2. Programar o Registrar Mantenimiento</span>
+            <form onsubmit="handleMant(event)" style="margin-top:4px;">
+              <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                  <td style="width:125px; padding:3px 0;">Equipo *:</td>
+                  <td>
+                    <select id="m-eq" class="sap-select mono" style="width:100%;">
+                      ${activos.map(e => `<option value="${e.idEquipo}">${e.numeroSerie} - ${e.modelo}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Tipo y Fecha *:</td>
+                  <td style="display:flex; gap:6px;">
+                    <select id="m-tipo" class="sap-select" style="width:120px;">
+                      <option value="Preventivo">Preventivo</option>
+                      <option value="Correctivo">Correctivo</option>
+                    </select>
+                    <input id="m-fecha" type="date" class="sap-field mono" style="width:140px;" value="${sumarDias(FECHA_ACTUAL, 5)}" required />
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Falla Relacionada:</td>
+                  <td>
+                    <select id="m-inc" class="sap-select" style="width:100%;">
+                      <option value="">Ninguna (Mantenimiento preventivo)</option>
+                      ${incidencias.filter(x => x.estado !== "Cerrada").map(x => `<option value="${x.idIncidencia}">Falla #${x.idIncidencia} - Equipo ID ${x.idEquipo}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:3px 0;">Trabajo a Realizar *:</td>
+                  <td><input id="m-desc" type="text" class="sap-field" style="width:100%;" placeholder="Ej. Limpieza interna o cambio de pieza..." required /></td>
+                </tr>
+              </table>
+              <div style="margin-top:8px; text-align:right;">
+                <button type="submit" class="sap-btn sap-btn-exec">Guardar Mantenimiento</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:10px; flex:1;">
+          <div class="sap-groupbox" style="display:flex; flex-direction:column;">
+            <span class="sap-groupbox-title">Historial de Fallas Reportadas</span>
+            <div class="alv-container" style="flex:1; margin-top:4px;">
+              <table class="alv-table">
+                <thead><tr><th>N°</th><th>Serie</th><th>Fecha</th><th>Estado</th><th>Descripción de la Falla</th></tr></thead>
+                <tbody>
+                  ${incidencias.map(i => {
+                    const eq = equipos.find(x => x.idEquipo === i.idEquipo);
+                    return `<tr><td class="mono">#${i.idIncidencia}</td><td class="mono">${eq ? eq.numeroSerie : '-'}</td><td class="mono">${i.fechaReporte}</td><td>${formatEstadoText(i.estado)}</td><td>${i.descripcion}</td></tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sap-groupbox" style="display:flex; flex-direction:column;">
+            <span class="sap-groupbox-title">Historial de Mantenimientos</span>
+            <div class="alv-container" style="flex:1; margin-top:4px;">
+              <table class="alv-table">
+                <thead><tr><th>N°</th><th>Serie</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody>
+                  ${mantenimientos.map(m => {
+                    const eq = equipos.find(x => x.idEquipo === m.idEquipo);
+                    return `<tr><td class="mono">#${m.idMantenimiento}</td><td class="mono">${eq ? eq.numeroSerie : '-'}</td><td>${m.tipo}</td><td class="mono">${m.fechaMantenimiento || m.fechaProgramada}</td><td>${formatEstadoText(m.estado)}</td><td>${m.estado === 'Programado' ? `<button class="sap-btn" onclick="finalizarMant(${m.idMantenimiento})">Completar Mantenimiento</button>` : 'Finalizado'}</td></tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleInc(e) {
+      e.preventDefault();
+      const idEquipo = parseInt(document.getElementById("i-eq").value, 10);
+      incidencias.push({
+        idIncidencia: incidencias.length + 1,
+        idEquipo,
+        descripcion: document.getElementById("i-desc").value.trim(),
+        fechaReporte: FECHA_ACTUAL,
+        estado: "Abierta"
+      });
+      if (document.getElementById("i-est").checked) {
+        const eq = equipos.find(x => x.idEquipo === idEquipo);
+        if (eq && eq.estado === "Activo") eq.estado = "En mantenimiento";
+      }
+      navigateTo("mantenimiento");
+      setStatus("OK", "El reporte de falla fue guardado correctamente.");
+    }
+
+    function handleMant(e) {
+      e.preventDefault();
+      const inc = document.getElementById("m-inc").value;
+      mantenimientos.push({
+        idMantenimiento: mantenimientos.length + 1,
+        idEquipo: parseInt(document.getElementById("m-eq").value, 10),
+        idUsuario: currentUser.idUsuario,
+        idIncidencia: inc ? parseInt(inc, 10) : null,
+        tipo: document.getElementById("m-tipo").value,
+        fechaProgramada: document.getElementById("m-fecha").value,
+        fechaMantenimiento: null,
+        descripcion: document.getElementById("m-desc").value.trim(),
+        estado: "Programado"
+      });
+      navigateTo("mantenimiento");
+      setStatus("OK", "El mantenimiento fue programado correctamente.");
+    }
+
+    function finalizarMant(id) {
+      const m = mantenimientos.find(x => x.idMantenimiento === id);
+      if (!m) return;
+      m.estado = "Realizado";
+      m.fechaMantenimiento = FECHA_ACTUAL;
+      if (m.idIncidencia) {
+        const inc = incidencias.find(x => x.idIncidencia === m.idIncidencia);
+        if (inc) inc.estado = "Cerrada";
+      }
+      const eq = equipos.find(x => x.idEquipo === m.idEquipo);
+      if (eq && eq.estado === "En mantenimiento") eq.estado = "Activo";
+      navigateTo("mantenimiento");
+      setStatus("OK", "Mantenimiento completado. El equipo volvió a estado Activo.");
+    }
+
+    // =========================================================================
+    // 5. RETIRO DE EQUIPOS
+    // =========================================================================
+    function renderRetiros() {
+      const elegibles = equipos.filter(e => e.estado !== "Dado de baja" && !bajas.some(b => b.idEquipo === e.idEquipo && b.estado === "Iniciada"));
+      const minFecha = sumarDias(FECHA_ACTUAL, 5);
+
+      return `
+        <div class="sap-groupbox">
+          <span class="sap-groupbox-title">Programar Retiro de Equipo</span>
+          <div style="background-color:#FFFDE0; border:1px solid #B8A850; padding:4px 6px; margin-top:4px; margin-bottom:8px; font-weight:bold; color:#333;">
+            El retiro debe programarse con al menos 5 días de anticipación. El sistema avisará automáticamente al empleado 5 días antes y 1 día antes del retiro.
+          </div>
+          <form onsubmit="handleIniciarBaja(event)">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+              <div>
+                <label style="display:block; margin-bottom:2px;">Equipo a Retirar:</label>
+                <select id="b-eq" class="sap-select mono" style="width:100%;">
+                  ${elegibles.length === 0 ? '<option value="">No hay equipos disponibles para retiro</option>' :
+                    elegibles.map(e => `<option value="${e.idEquipo}">${e.numeroSerie} - ${e.marca} ${e.modelo}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">Fecha de Retiro (Mínimo ${minFecha}):</label>
+                <input id="b-fecha" type="date" class="sap-field mono" style="width:100%;" value="${minFecha}" onchange="previewFechasAviso()" required />
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">Motivo del Retiro *:</label>
+                <input id="b-motivo" type="text" class="sap-field" style="width:100%;" placeholder="Ej. Cambio por renovación de equipo" required />
+              </div>
+            </div>
+            <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:11px; color:#0A246A;">
+                Fechas de aviso al empleado: Primer aviso = <strong class="mono" id="lbl-aviso1">${FECHA_ACTUAL}</strong> | Último aviso = <strong class="mono" id="lbl-aviso2">${sumarDias(minFecha, -1)}</strong>
+              </span>
+              <button type="submit" class="sap-btn sap-btn-exec">Iniciar Proceso de Retiro</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="sap-groupbox" style="flex:1; display:flex; flex-direction:column;">
+          <span class="sap-groupbox-title">Retiros en Curso y Control de Avisos</span>
+          <div style="margin:4px 0 6px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span>Use este botón para demostrar cómo el sistema envía los avisos automáticos al empleado:</span>
+            <button type="button" class="sap-btn sap-btn-exec" onclick="simularPasoDelTiempo()">Simular Paso del Tiempo (Enviar Avisos Automáticos)</button>
+          </div>
+          <div class="alv-container" style="flex:1;">
+            <table class="alv-table">
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Número de Serie</th>
+                  <th>Fecha Solicitud</th>
+                  <th>Fecha Retiro</th>
+                  <th>1er Aviso (5d)</th>
+                  <th>Último Aviso (1d)</th>
+                  <th>Estado del Proceso</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bajas.map(b => {
+                  const eq = equipos.find(x => x.idEquipo === b.idEquipo);
+                  const sinAvisos = b.estado === "Iniciada" && b.etapaAviso === "Pendiente Primer Aviso";
+                  return `
+                    <tr>
+                      <td class="mono">#${b.idBaja}</td>
+                      <td class="mono" style="color:#0A246A;">${eq ? eq.numeroSerie : '-'}</td>
+                      <td class="mono">${b.fechaInicioRetiro}</td>
+                      <td class="mono"><strong>${b.fechaRetiro}</strong></td>
+                      <td class="mono">${sumarDias(b.fechaRetiro, -5)}</td>
+                      <td class="mono">${sumarDias(b.fechaRetiro, -1)}</td>
+                      <td>${formatEstadoText(b.estado)} (${b.etapaAviso})</td>
+                      <td style="display:flex; gap:4px;">
+                        ${sinAvisos ? `
+                          <button class="sap-btn" onclick="reprogBaja(${b.idBaja})">Reprogramar (+2 días)</button>
+                          <button class="sap-btn" onclick="cancelarBaja(${b.idBaja})">Cancelar Retiro</button>
+                        ` : (b.estado === "Iniciada" ? '<span style="color:#8A4B00;">Fecha bloqueada tras enviar aviso</span>' : '')}
+                        ${b.estado === "Iniciada" ? `
+                          <button class="sap-btn sap-btn-exec" onclick="ejecutarBaja(${b.idBaja})">Completar Retiro</button>
+                        ` : '<span>Retiro finalizado</span>'}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function previewFechasAviso() {
+      const f = document.getElementById("b-fecha").value;
+      if (!f) return;
+      document.getElementById("lbl-aviso1").textContent = sumarDias(f, -5);
+      document.getElementById("lbl-aviso2").textContent = sumarDias(f, -1);
+    }
+
+    function handleIniciarBaja(e) {
+      e.preventDefault();
+      const idEquipo = parseInt(document.getElementById("b-eq").value, 10);
+      const fechaRetiro = document.getElementById("b-fecha").value;
+      const motivo = document.getElementById("b-motivo").value.trim();
+
+      if (!idEquipo) return;
+
+      const minFecha = sumarDias(FECHA_ACTUAL, 5);
+      if (fechaRetiro < minFecha) {
+        setStatus("ERR", `La fecha de retiro debe ser al menos 5 días después de hoy (mínimo ${minFecha}).`);
+        return;
+      }
+
+      if (bajas.some(b => b.idEquipo === idEquipo && b.estado === "Iniciada")) {
+        setStatus("ERR", "Este equipo ya tiene un proceso de retiro activo.");
+        return;
+      }
+
+      bajas.push({
+        idBaja: bajas.length + 1,
+        idEquipo,
+        fechaInicioRetiro: FECHA_ACTUAL,
+        fechaRetiro,
+        motivo,
+        estado: "Iniciada",
+        etapaAviso: "Pendiente Primer Aviso"
+      });
+
+      navigateTo("retiros");
+      setStatus("OK", `Retiro iniciado. El primer aviso automático se enviará el ${sumarDias(fechaRetiro, -5)}.`);
+    }
+
+    function reprogBaja(idBaja) {
+      const b = bajas.find(x => x.idBaja === idBaja);
+      if (!b || b.etapaAviso !== "Pendiente Primer Aviso") {
+        setStatus("ERR", "No se puede cambiar la fecha porque ya se envió el primer aviso al empleado.");
+        return;
+      }
+      b.fechaRetiro = sumarDias(b.fechaRetiro, 2);
+      navigateTo("retiros");
+      setStatus("OK", `La fecha de retiro se movió 2 días hacia adelante (${b.fechaRetiro}).`);
+    }
+
+    function cancelarBaja(idBaja) {
+      const b = bajas.find(x => x.idBaja === idBaja);
+      if (!b || b.etapaAviso !== "Pendiente Primer Aviso") {
+        setStatus("ERR", "No se puede cancelar el retiro porque ya se envió el primer aviso al empleado.");
+        return;
+      }
+      b.estado = "Cancelada";
+      b.etapaAviso = "Cancelado";
+      navigateTo("retiros");
+      setStatus("OK", "El proceso de retiro fue cancelado correctamente.");
+    }
+
+    function ejecutarBaja(idBaja) {
+      const b = bajas.find(x => x.idBaja === idBaja);
+      if (!b || b.estado !== "Iniciada") return;
+
+      b.estado = "Ejecutada";
+      b.etapaAviso = "Completado";
+      const eq = equipos.find(x => x.idEquipo === b.idEquipo);
+      if (eq) eq.estado = "Dado de baja";
+
+      const asig = getAsignacionVigente(b.idEquipo);
+      if (asig) asig.estado = "Cerrada";
+
+      const confirmo = notificaciones.some(n => n.idBaja === idBaja && n.confirmada);
+      navigateTo("retiros");
+      setStatus("OK", `Retiro completado: El equipo pasó a 'Dado de baja' y se liberó de su dueño. El empleado confirmó aviso: ${confirmo ? 'Sí' : 'No'}.`);
+    }
+
+    function simularPasoDelTiempo() {
+      const acciones = [];
+
+      bajas.filter(b => b.estado === "Iniciada").forEach(b => {
+        const eq = equipos.find(x => x.idEquipo === b.idEquipo);
+        const asig = getAsignacionVigente(b.idEquipo);
+        const idDest = asig ? asig.idUsuarioResponsable : 5;
+
+        if (b.etapaAviso === "Pendiente Primer Aviso") {
+          b.etapaAviso = "Primer Aviso Enviado";
+          notificaciones.push({
+            idNotificacion: notificaciones.length + 1,
+            idUsuario: idDest,
+            idBaja: b.idBaja,
+            idRecordatorio: null,
+            tipo: "Primer aviso (5 días antes)",
+            mensaje: `AVISO DE RETIRO: Su equipo ${eq.numeroSerie} (${eq.marca} ${eq.modelo}) será retirado el ${b.fechaRetiro}. Por favor respalde sus archivos personales.`,
+            fechaEnvio: ahoraStr(),
+            confirmada: false,
+            fechaConfirmacion: null
+          });
+          acciones.push(`Primer aviso enviado a ${getNombreUsuario(idDest)} por el equipo ${eq.numeroSerie}`);
+        } else if (b.etapaAviso === "Primer Aviso Enviado") {
+          const av1 = notificaciones.find(n => n.idBaja === b.idBaja && n.tipo.startsWith("Primer aviso"));
+          if (av1 && !av1.confirmada) {
+            b.etapaAviso = "Último Aviso Enviado";
+            notificaciones.push({
+              idNotificacion: notificaciones.length + 1,
+              idUsuario: idDest,
+              idBaja: b.idBaja,
+              idRecordatorio: null,
+              tipo: "Último aviso (1 día antes)",
+              mensaje: `ÚLTIMO AVISO DE RETIRO: Aún no ha confirmado de enterado. Mañana (${b.fechaRetiro}) se retirará su equipo ${eq.numeroSerie}.`,
+              fechaEnvio: ahoraStr(),
+              confirmada: false,
+              fechaConfirmacion: null
+            });
+            acciones.push(`Último aviso enviado a ${getNombreUsuario(idDest)} por falta de confirmación`);
+          } else {
+            acciones.push(`El empleado ya confirmó el primer aviso del equipo ${eq.numeroSerie}`);
+          }
+        }
+      });
+
+      navigateTo("retiros");
+      if (acciones.length === 0) {
+        setStatus("WARN", "No hay retiros pendientes de envío de avisos automáticos.");
+      } else {
+        setStatus("OK", `${acciones.join(". ")}.`);
+      }
+    }
+
+    // =========================================================================
+    // 6. MIS AVISOS
+    // =========================================================================
+    function renderAvisos() {
+      const puedeCrear = currentUser.perfil === "Soporte Técnico (TI)" || currentUser.perfil === "Administrador";
+      const lista = currentUser.perfil === "Empleado (Usuario Final)"
+        ? notificaciones.filter(n => n.idUsuario === currentUser.idUsuario)
+        : notificaciones;
+
+      return `
+        ${puedeCrear ? `
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">Enviar Aviso Manual a un Empleado</span>
+            <form onsubmit="handleCrearRec(event)" style="margin-top:4px;">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                <div>
+                  <label style="display:block; margin-bottom:2px;">Equipo y Empleado Asignado:</label>
+                  <select id="r-eq" class="sap-select mono" style="width:100%;">
+                    ${equipos.filter(e => getAsignacionVigente(e.idEquipo)).map(e => {
+                      const a = getAsignacionVigente(e.idEquipo);
+                      return `<option value="${e.idEquipo}">${e.numeroSerie} (${getNombreUsuario(a.idUsuarioResponsable)})</option>`;
+                    }).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:2px;">Motivo del Aviso:</label>
+                  <select id="r-tipo" class="sap-select" style="width:100%;">
+                    <option value="Mantenimiento">Mantenimiento</option>
+                    <option value="Reparación">Reparación</option>
+                    <option value="Actualización de equipo">Actualización de equipo</option>
+                    <option value="Baja">Baja</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block; margin-bottom:2px;">Mensaje para el Empleado *:</label>
+                  <input id="r-desc" type="text" class="sap-field" style="width:100%;" placeholder="Escriba el mensaje..." required />
+                </div>
+              </div>
+              <div style="margin-top:8px; text-align:right;">
+                <button type="submit" class="sap-btn sap-btn-exec">Enviar Aviso al Empleado</button>
+              </div>
+            </form>
+          </div>
+        ` : `
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">Recordatorio Importante</span>
+            <div style="margin-top:2px;">
+              Cuando reciba un aviso de retiro o mantenimiento, por favor guarde una copia de sus archivos personales y haga clic en el botón "Confirmar de Enterado".
+            </div>
+          </div>
+        `}
+
+        <div class="sap-groupbox" style="flex:1; display:flex; flex-direction:column;">
+          <span class="sap-groupbox-title">Bandeja de Avisos y Confirmaciones</span>
+          <div class="alv-container" style="flex:1; margin-top:4px;">
+            <table class="alv-table">
+              <thead>
+                <tr>
+                  <th>Tipo de Aviso</th>
+                  <th>Empleado</th>
+                  <th>Fecha de Envío</th>
+                  <th>Confirmación</th>
+                  <th>Acción</th>
+                  <th>Mensaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${lista.length === 0 ? '<tr><td colspan="6" style="text-align:center; padding:8px;">No tiene avisos en su bandeja.</td></tr>' :
+                  [...lista].reverse().map(n => `
+                    <tr>
+                      <td><strong>${n.tipo}</strong></td>
+                      <td>${getNombreUsuario(n.idUsuario)}</td>
+                      <td class="mono">${n.fechaEnvio}</td>
+                      <td>${n.confirmada ? `<span class="st-ok">Confirmado (${n.fechaConfirmacion})</span>` : '<span class="st-warn">Pendiente de confirmar</span>'}</td>
+                      <td>
+                        ${!n.confirmada ? `<button class="sap-btn sap-btn-exec" onclick="confirmarEnterado(${n.idNotificacion})">Confirmar de Enterado</button>` : 'Listo'}
+                      </td>
+                      <td>${n.mensaje}</td>
+                    </tr>
+                  `).join("")
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCrearRec(e) {
+      e.preventDefault();
+      const idEquipo = parseInt(document.getElementById("r-eq").value, 10);
+      const tipo = document.getElementById("r-tipo").value;
+      const desc = document.getElementById("r-desc").value.trim();
+
+      const asig = getAsignacionVigente(idEquipo);
+      if (!asig) {
+        setStatus("ERR", "Este equipo no tiene un empleado asignado actualmente.");
+        return;
+      }
+
+      const eq = equipos.find(x => x.idEquipo === idEquipo);
+      const idRec = recordatorios.length + 1;
+      recordatorios.push({
+        idRecordatorio: idRec,
+        idEquipo,
+        idUsuarioGenera: currentUser.idUsuario,
+        tipo,
+        descripcion: desc,
+        fechaGeneracion: ahoraStr()
+      });
+
+      notificaciones.push({
+        idNotificacion: notificaciones.length + 1,
+        idUsuario: asig.idUsuarioResponsable,
+        idBaja: null,
+        idRecordatorio: idRec,
+        tipo: "Recordatorio",
+        mensaje: `[${tipo}] Equipo ${eq.numeroSerie}: ${desc}`,
+        fechaEnvio: ahoraStr(),
+        confirmada: false,
+        fechaConfirmacion: null
+      });
+
+      navigateTo("avisos");
+      setStatus("OK", `El aviso fue enviado correctamente a ${getNombreUsuario(asig.idUsuarioResponsable)}.`);
+    }
+
+    function confirmarEnterado(idNotificacion) {
+      const n = notificaciones.find(x => x.idNotificacion === idNotificacion);
+      if (!n) return;
+      if (currentUser.perfil === "Empleado (Usuario Final)" && n.idUsuario !== currentUser.idUsuario) {
+        setStatus("ERR", "Solo puede confirmar sus propios avisos.");
+        return;
+      }
+      if (n.confirmada) {
+        setStatus("WARN", "Este aviso ya estaba confirmado.");
+        return;
+      }
+      n.confirmada = true;
+      n.fechaConfirmacion = ahoraStr();
+      navigateTo("avisos");
+      setStatus("OK", `Confirmación registrada el ${n.fechaConfirmacion}.`);
+    }
+
+    // =========================================================================
+    // 7. REPORTES
+    // =========================================================================
+    let vistaReporteActual = "activos";
+
+    function renderReportes() {
+      const estadoMap = { activos: "Activo", mantenimiento: "En mantenimiento", bajas: "Dado de baja" };
+      const estadoFiltro = estadoMap[vistaReporteActual];
+      const lista = equipos.filter(e => e.estado === estadoFiltro);
+
+      return `
+        <div class="sap-groupbox">
+          <span class="sap-groupbox-title">Seleccionar Tipo de Reporte</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; align-items:center;">
+            <label for="rep-selector">Mostrar:</label>
+            <select id="rep-selector" class="sap-select" style="width:220px;">
+              <option value="activos" ${vistaReporteActual === 'activos' ? 'selected' : ''}>Equipos Activos (${equipos.filter(e => e.estado === 'Activo').length})</option>
+              <option value="mantenimiento" ${vistaReporteActual === 'mantenimiento' ? 'selected' : ''}>Equipos en Mantenimiento (${equipos.filter(e => e.estado === 'En mantenimiento').length})</option>
+              <option value="bajas" ${vistaReporteActual === 'bajas' ? 'selected' : ''}>Equipos Dados de Baja (${equipos.filter(e => e.estado === 'Dado de baja').length})</option>
+            </select>
+            <button type="button" class="sap-btn sap-btn-exec" onclick="verReporteSeleccionado()">Ver Reporte</button>
+            <button type="button" class="sap-btn" style="margin-left:auto;" onclick="window.print()">Imprimir Reporte</button>
+          </div>
+        </div>
+
+        <div class="alv-container" style="flex:1;">
+          <table class="alv-table">
+            <thead>
+              <tr>
+                <th>Número de Serie</th>
+                <th>Tipo de Equipo</th>
+                <th>Marca y Modelo</th>
+                <th>Fecha de Compra</th>
+                <th>Estado</th>
+                <th>Empleado / Departamento</th>
+                <th>Observaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lista.length === 0 ? `<tr><td colspan="7" style="text-align:center; padding:8px;">No hay equipos en esta categoría actualmente.</td></tr>` :
+                lista.map(eq => {
+                  const asig = getAsignacionVigente(eq.idEquipo);
+                  const baja = bajas.find(b => b.idEquipo === eq.idEquipo && b.estado === "Ejecutada");
+                  let obs = "Operando normalmente";
+                  if (eq.estado === "En mantenimiento") {
+                    const m = mantenimientos.find(x => x.idEquipo === eq.idEquipo && x.estado === "Programado");
+                    obs = m ? `${m.tipo}: ${m.descripcion}` : "En revisión técnica";
+                  } else if (baja) {
+                    const conf = notificaciones.some(n => n.idBaja === baja.idBaja && n.confirmada);
+                    obs = `Retirado el ${baja.fechaRetiro} (${baja.motivo}) - Empleado confirmó: ${conf ? 'Sí' : 'No'}`;
+                  }
+                  return `
+                    <tr>
+                      <td class="mono">${eq.numeroSerie}</td>
+                      <td>${eq.tipo}</td>
+                      <td>${eq.marca} ${eq.modelo}</td>
+                      <td class="mono">${eq.fechaAdquisicion}</td>
+                      <td>${formatEstadoText(eq.estado)}</td>
+                      <td>${asig ? `${getNombreUsuario(asig.idUsuarioResponsable)} (${getNombreDepto(asig.idDepartamento)})` : 'En bodega'}</td>
+                      <td>${obs}</td>
+                    </tr>
+                  `;
+                }).join("")
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function verReporteSeleccionado() {
+      vistaReporteActual = document.getElementById("rep-selector").value;
+      navigateTo("reportes");
+      setStatus("OK", "Reporte actualizado.");
+    }
+
+    // =========================================================================
+    // 8. USUARIOS Y RESPALDOS
+    // =========================================================================
+    function renderUsuarios() {
+      const isAdmin = currentUser.perfil === "Administrador";
+      const isDBA = currentUser.perfil === "Encargado de Base de Datos";
+
+      return `
+        ${isAdmin ? `
+          <div class="sap-groupbox">
+            <span class="sap-groupbox-title">Cuentas de Usuario del Sistema</span>
+            <form onsubmit="handleCrearUsr(event)" style="margin-top:4px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+              <div>
+                <label style="display:block; margin-bottom:2px;">Nombre Completo *:</label>
+                <input id="u-nom" type="text" class="sap-field" style="width:170px;" placeholder="Nombre y apellido" required />
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">Cargo:</label>
+                <input id="u-cargo" type="text" class="sap-field" style="width:140px;" placeholder="Puesto" />
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">Usuario *:</label>
+                <input id="u-usr" type="text" class="sap-field mono" style="width:105px;" placeholder="usuario" required />
+              </div>
+              <div>
+                <label style="display:block; margin-bottom:2px;">Rol en el Sistema:</label>
+                <select id="u-perf" class="sap-select" style="width:175px;">
+                  <option value="Empleado (Usuario Final)">Empleado (Usuario Final)</option>
+                  <option value="Soporte Técnico (TI)">Soporte Técnico (TI)</option>
+                  <option value="Administrador">Administrador</option>
+                  <option value="Encargado de Base de Datos">Encargado de Base de Datos</option>
+                </select>
+              </div>
+              <button type="submit" class="sap-btn sap-btn-exec">Crear Usuario</button>
+            </form>
+
+            <div class="alv-container" style="max-height:155px; margin-top:8px;">
+              <table class="alv-table">
+                <thead><tr><th>Nombre Completo</th><th>Cargo</th><th>Usuario</th><th>Rol Asignado</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody>
+                  ${usuarios.map(u => `
+                    <tr>
+                      <td>${u.nombre}</td>
+                      <td>${u.cargo || '-'}</td>
+                      <td class="mono">${u.nombreUsuario}</td>
+                      <td>
+                        ${u.idUsuario === currentUser.idUsuario ? u.perfil : `
+                          <select class="sap-select" style="height:18px; padding:0 2px;" onchange="cambiarPerfilUsr(${u.idUsuario}, this.value)">
+                            <option value="Empleado (Usuario Final)" ${u.perfil === 'Empleado (Usuario Final)' ? 'selected' : ''}>Empleado (Usuario Final)</option>
+                            <option value="Soporte Técnico (TI)" ${u.perfil === 'Soporte Técnico (TI)' ? 'selected' : ''}>Soporte Técnico (TI)</option>
+                            <option value="Administrador" ${u.perfil === 'Administrador' ? 'selected' : ''}>Administrador</option>
+                            <option value="Encargado de Base de Datos" ${u.perfil === 'Encargado de Base de Datos' ? 'selected' : ''}>Encargado de Base de Datos</option>
+                          </select>
+                        `}
+                      </td>
+                      <td>${u.activo ? '<span class="st-ok">Activo</span>' : '<span class="st-err">Inactivo</span>'}</td>
+                      <td>${u.idUsuario === currentUser.idUsuario ? '(Sesión actual)' : `<button class="sap-btn" onclick="toggleUsr(${u.idUsuario})">${u.activo ? 'Desactivar' : 'Activar'}</button>`}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+
+        ${(isDBA || isAdmin) ? `
+          <div class="sap-groupbox" style="flex:1; display:flex; flex-direction:column;">
+            <span class="sap-groupbox-title">Copias de Seguridad de la Base de Datos (Se conservan las últimas 7 copias)</span>
+            <div style="margin:4px 0 6px 0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span>Copias disponibles actualmente: <strong>${respaldos.length} de 7</strong></span>
+              <button class="sap-btn sap-btn-exec" onclick="ejecutarBackup('Copia Manual')">Crear Copia de Seguridad Ahora</button>
+            </div>
+            <div class="alv-container" style="flex:1;">
+              <table class="alv-table">
+                <thead><tr><th>Nombre del Archivo</th><th>Fecha y Hora</th><th>Tipo de Copia</th><th>Tamaño</th><th>Recuperación</th></tr></thead>
+                <tbody>
+                  ${[...respaldos].reverse().map(r => `
+                    <tr>
+                      <td class="mono" style="color:#0A246A;">${r.archivo}</td>
+                      <td class="mono">${r.fecha}</td>
+                      <td>${r.origen}</td>
+                      <td class="mono">${r.tamano}</td>
+                      <td><button class="sap-btn" onclick="restaurarBackup('${r.archivo}')">Restaurar</button></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function handleCrearUsr(e) {
+      e.preventDefault();
+      const login = document.getElementById("u-usr").value.trim().toLowerCase();
+      if (usuarios.some(u => u.nombreUsuario === login)) {
+        setStatus("ERR", `El nombre de usuario '${login}' ya existe.`);
+        return;
+      }
+      usuarios.push({
+        idUsuario: usuarios.length + 1,
+        nombre: document.getElementById("u-nom").value.trim(),
+        cargo: document.getElementById("u-cargo").value.trim() || "Colaborador",
+        perfil: document.getElementById("u-perf").value,
+        nombreUsuario: login,
+        activo: true
+      });
+      navigateTo("usuarios");
+      setStatus("OK", `La cuenta de usuario '${login}' fue creada.`);
+    }
+
+    function cambiarPerfilUsr(id, nuevoPerfil) {
+      const u = usuarios.find(x => x.idUsuario === id);
+      if (!u) return;
+      u.perfil = nuevoPerfil;
+      navigateTo("usuarios");
+      setStatus("OK", `El rol de '${u.nombre}' cambió a ${nuevoPerfil}.`);
+    }
+
+    function toggleUsr(id) {
+      const u = usuarios.find(x => x.idUsuario === id);
+      if (!u) return;
+      u.activo = !u.activo;
+      navigateTo("usuarios");
+      setStatus("OK", `La cuenta de '${u.nombre}' ahora está ${u.activo ? 'Activa' : 'Inactiva'}.`);
+    }
+
+    function ejecutarBackup(origen) {
+      const stamp = ahoraStr().replace(/[-:\s]/g, "").slice(0, 12);
+      respaldos.push({
+        idCopia: respaldos.length + 1,
+        archivo: `InventarioTI_Respaldo_${stamp}.bak`,
+        fecha: ahoraStr(),
+        origen,
+        tamano: "39.4 MB"
+      });
+      if (respaldos.length > 7) respaldos.shift();
+      navigateTo("usuarios");
+      setStatus("OK", "Copia de seguridad creada correctamente. Se conservan las últimas 7 copias.");
+    }
+
+    function restaurarBackup(archivo) {
+      setStatus("OK", `La base de datos fue restaurada correctamente desde el archivo '${archivo}'.`);
+    }
+  </script>
+</body>
+</html>
